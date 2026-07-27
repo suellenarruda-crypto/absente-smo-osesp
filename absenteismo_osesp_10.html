@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absenteísmo – Osesp SP25/SP26 · Julho 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#0d1117;--surface:#161b24;--card:#1c2233;--border:#252d42;
+  --blue:#4f7cff;--red:#ff5c5c;--yellow:#ffc94a;--green:#2ecc8a;--purple:#a855f7;
+  --text:#e2e8f4;--muted:#7a86a0;--r:10px
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:60px}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#161e35,#0d1117);border-bottom:1px solid var(--border);
+  padding:18px 32px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:13px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.logo h1{font-size:16px;font-weight:700}
+.logo p{font-size:11px;color:var(--muted);margin-top:2px}
+.hbtns{display:flex;gap:8px}
+.btn{padding:8px 15px;border-radius:7px;border:none;font-family:'Inter',sans-serif;
+  font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .18s}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#3a6aee;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+
+main{padding:22px 32px;max-width:1440px;margin:0 auto}
+
+/* POSTO TABS */
+.posto-tabs{display:flex;background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;padding:4px;width:fit-content;margin-bottom:22px}
+.ptab{padding:7px 22px;border-radius:6px;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;color:var(--muted)}
+.ptab.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(79,124,255,.3)}
+
+/* FILTROS */
+.filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+select,input[type=text],input[type=number]{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:8px 12px;border-radius:7px;font-family:'Inter',sans-serif;
+  font-size:13px;outline:none;transition:border-color .18s;min-width:130px}
+select:focus,input:focus{border-color:var(--blue)}
+
+/* KPI GRID */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;position:relative;overflow:hidden;transition:border-color .2s}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kc-blue::before{background:var(--blue)} .kc-blue .kv{color:var(--blue)}
+.kc-red::before{background:var(--red)}   .kc-red .kv{color:var(--red)}
+.kc-yellow::before{background:var(--yellow)} .kc-yellow .kv{color:var(--yellow)}
+.kc-green::before{background:var(--green)}   .kc-green .kv{color:var(--green)}
+.kc-purple::before{background:var(--purple)} .kc-purple .kv{color:var(--purple)}
+.kc-orange::before{background:#ff8c42} .kc-orange .kv{color:#ff8c42}
+.klabel{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);margin-bottom:7px}
+.kv{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;
+  letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.ksub{font-size:11px;color:var(--muted)}
+
+/* COMPARE + CHARTS */
+.mid-grid{display:grid;grid-template-columns:280px 1fr 1fr;gap:16px;margin-bottom:20px}
+.ccard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.ctitle{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);margin-bottom:14px}
+.crow{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.clabel{font-size:12px;color:var(--muted)}
+.cvals{display:flex;gap:20px}
+.cv{text-align:right}
+.cv .v{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.cv .l{font-size:9px;color:var(--muted)}
+.cv.sp25 .v{color:var(--blue)} .cv.sp26 .v{color:var(--purple)}
+.cv.meta .v{color:var(--muted)}
+.meta-line{border-top:1px solid var(--border);padding-top:9px;margin-top:5px}
+.chart-wrap{position:relative;height:200px}
+
+/* TABLE */
+.tcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.tbar{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.tbar h2{font-size:14px;font-weight:600}
+.tag{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.tag-all{background:rgba(46,204,138,.15);color:var(--green)}
+.tag-sp25{background:rgba(79,124,255,.15);color:var(--blue)}
+.tag-sp26{background:rgba(168,85,247,.15);color:var(--purple)}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--surface);padding:9px 13px;text-align:left;font-size:10px;
+  font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+  white-space:nowrap;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid rgba(37,45,66,.5);transition:background .12s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(79,124,255,.04)}
+tbody td{padding:9px 13px;vertical-align:middle}
+.ni{background:transparent;border:none;color:var(--text);font-family:'Inter',sans-serif;
+  font-size:12px;width:56px;padding:3px 6px;border-radius:5px;outline:none;
+  text-align:center;transition:background .15s}
+.ni:focus{background:rgba(79,124,255,.12);box-shadow:0 0 0 1px var(--blue)}
+.ni.sel{width:auto}
+.pill{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;
+  font-weight:600;text-transform:uppercase;white-space:nowrap}
+.p-asg{background:rgba(79,124,255,.15);color:var(--blue)}
+.p-ban{background:rgba(168,85,247,.15);color:var(--purple)}
+.p-lid{background:rgba(255,201,74,.15);color:var(--yellow)}
+.p-op{background:rgba(46,204,138,.15);color:var(--green)}
+.p-sup{background:rgba(255,92,92,.12);color:var(--red)}
+.p-oth{background:rgba(122,134,160,.12);color:var(--muted)}
+.pp25{background:rgba(79,124,255,.12);color:var(--blue);font-family:'JetBrains Mono',monospace}
+.pp26{background:rgba(168,85,247,.12);color:var(--purple);font-family:'JetBrains Mono',monospace}
+.badge{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;
+  font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.b-ok{background:rgba(46,204,138,.15);color:var(--green)}
+.b-warn{background:rgba(255,201,74,.15);color:var(--yellow)}
+.b-danger{background:rgba(255,92,92,.15);color:var(--red)}
+.bwrap{min-width:110px}
+.bpct{font-size:10px;color:var(--muted);margin-bottom:2px;font-family:'JetBrains Mono',monospace}
+.bbg{background:var(--border);border-radius:3px;height:4px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;transition:width .4s}
+.delbtn{background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:14px;padding:3px 6px;border-radius:5px;transition:all .12s}
+.delbtn:hover{color:var(--red);background:rgba(255,92,92,.1)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:28px;width:460px;max-width:95vw;position:relative}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:20px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.fgroup{display:flex;flex-direction:column;gap:5px}
+.fgroup.full{grid-column:1/-1}
+.fgroup label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.fgroup input,.fgroup select{min-width:unset;width:100%}
+.mfooter{display:flex;gap:8px;justify-content:flex-end}
+.mclose{position:absolute;top:12px;right:12px;background:none;border:none;
+  color:var(--muted);font-size:17px;cursor:pointer;padding:4px;border-radius:5px;transition:all .15s}
+.mclose:hover{color:var(--text);background:var(--border)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:#052810;
+  padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;
+  z-index:999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.mid-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){header,main{padding:14px 16px}.kpis{grid-template-columns:repeat(2,1fr)}.mid-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div>
+      <h1>Controle de Absenteísmo · Osesp</h1>
+      <p>SP-25 / SP-26 · Julho 2026 · Meta: 8%</p>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="btn btn-outline" onclick="exportCSV()">⬇ Exportar CSV</button>
+    <button class="btn btn-primary" onclick="openModal()">＋ Adicionar</button>
+  </div>
+</header>
+
+<main>
+  <!-- TABS -->
+  <div class="posto-tabs">
+    <div class="ptab active" onclick="setTab('todos',this)">Todos</div>
+    <div class="ptab" onclick="setTab('SP-25',this)">SP-25</div>
+    <div class="ptab" onclick="setTab('SP-26',this)">SP-26</div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <div class="fg">
+      <label>Mês</label>
+      <select id="fMes" onchange="renderAll()">
+        <option value="">Todos</option>
+        <option selected>Julho</option>
+        <option>Agosto</option><option>Setembro</option><option>Outubro</option>
+        <option>Novembro</option><option>Dezembro</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Turno</label>
+      <select id="fTurno" onchange="renderAll()">
+        <option value="">Todos</option>
+        <option>Diurno</option><option>Noturno</option><option>ADM</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Cargo</label>
+      <select id="fCargo" onchange="renderAll()"><option value="">Todos</option></select>
+    </div>
+    <div class="fg">
+      <label>Buscar funcionário</label>
+      <input type="text" id="fBusca" placeholder="Nome..." oninput="renderAll()" style="min-width:180px">
+    </div>
+    <div class="fg">
+      <label>Meta (%)</label>
+      <input type="number" id="fMeta" value="8" min="1" max="100" style="min-width:70px" oninput="renderAll()">
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi kc-blue">
+      <div class="klabel">Presenças</div>
+      <div class="kv" id="kP">0</div>
+      <div class="ksub">dias trabalhados</div>
+    </div>
+    <div class="kpi kc-red">
+      <div class="klabel">Faltas</div>
+      <div class="kv" id="kF">0</div>
+      <div class="ksub">injustificadas</div>
+    </div>
+    <div class="kpi kc-yellow">
+      <div class="klabel">Atestados</div>
+      <div class="kv" id="kA">0</div>
+      <div class="ksub">contam no absenteísmo</div>
+    </div>
+    <div class="kpi kc-purple">
+      <div class="klabel">Total Ausências</div>
+      <div class="kv" id="kAus">0</div>
+      <div class="ksub">faltas + atestados</div>
+    </div>
+    <div class="kpi" id="kpiAbs">
+      <div class="klabel">Absenteísmo</div>
+      <div class="kv" id="kAbs">—</div>
+      <div class="ksub">(F + A) ÷ total dias</div>
+    </div>
+    <div class="kpi" id="kpiMeta">
+      <div class="klabel">vs Meta 8%</div>
+      <div class="kv" id="kMetaVal">—</div>
+      <div class="ksub" id="kMetaSub">—</div>
+    </div>
+  </div>
+
+  <!-- COMPARATIVO + GRÁFICOS -->
+  <div class="mid-grid">
+    <div class="ccard">
+      <div class="ctitle">SP-25 vs SP-26</div>
+      <div class="crow">
+        <div class="clabel"></div>
+        <div class="cvals">
+          <div class="cv sp25"><div class="l">SP-25</div></div>
+          <div class="cv sp26"><div class="l">SP-26</div></div>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="clabel">Presenças</div>
+        <div class="cvals">
+          <div class="cv sp25"><div class="v" id="c25p">—</div></div>
+          <div class="cv sp26"><div class="v" id="c26p">—</div></div>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="clabel">Faltas</div>
+        <div class="cvals">
+          <div class="cv sp25"><div class="v" id="c25f">—</div></div>
+          <div class="cv sp26"><div class="v" id="c26f">—</div></div>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="clabel">Atestados <span style="font-size:9px;color:var(--red)">(abs)</span></div>
+        <div class="cvals">
+          <div class="cv sp25"><div class="v" id="c25a">—</div></div>
+          <div class="cv sp26"><div class="v" id="c26a">—</div></div>
+        </div>
+      </div>
+      <div class="crow meta-line">
+        <div class="clabel" style="color:var(--muted);font-size:11px">Meta</div>
+        <div class="cvals">
+          <div class="cv meta"><div class="v" id="cMeta1">8%</div></div>
+          <div class="cv meta"><div class="v" id="cMeta2">8%</div></div>
+        </div>
+      </div>
+      <div class="crow">
+        <div class="clabel" style="font-weight:600;color:var(--text)">Absenteísmo</div>
+        <div class="cvals">
+          <div class="cv sp25"><div class="v" id="c25abs">—</div></div>
+          <div class="cv sp26"><div class="v" id="c26abs">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ccard">
+      <div class="ctitle">Absenteísmo por Funcionário (%) — linha = meta</div>
+      <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+    </div>
+
+    <div class="ccard">
+      <div class="ctitle">Composição de Dias</div>
+      <div class="chart-wrap"><canvas id="chartDoughnut"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="tcard">
+    <div class="tbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <h2>Registros · Julho 2026</h2>
+        <span class="tag tag-all" id="tableTag">Todos</span>
+      </div>
+      <label class="btn btn-outline" style="cursor:pointer;font-size:12px">
+        📂 Importar CSV
+        <input type="file" accept=".csv" onchange="importCSV(event)" style="display:none">
+      </label>
+    </div>
+    <div class="twrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Funcionário</th><th>Cargo</th><th>Posto</th><th>Turno</th><th>Mês</th>
+            <th>Presenças</th><th>Faltas</th><th>Atestados</th><th>Ausências</th>
+            <th>Absenteísmo</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="mainBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="mclose" onclick="closeModal()">✕</button>
+    <h3>➕ Novo Registro</h3>
+    <div class="fgrid">
+      <div class="fgroup full"><label>Funcionário</label><input type="text" id="mNome" placeholder="Nome completo"></div>
+      <div class="fgroup">
+        <label>Cargo</label>
+        <select id="mCargo">
+          <option>ASG</option><option>BANHERISTA</option><option>BANHEIRISTA</option>
+          <option>LIDER</option><option>OP DE MAQUINA</option><option>SUPERVISOR (A)</option><option>ADM</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>Posto</label>
+        <select id="mPosto"><option>SP-25</option><option>SP-26</option></select>
+      </div>
+      <div class="fgroup">
+        <label>Turno</label>
+        <select id="mTurno"><option>Diurno</option><option>Noturno</option><option>ADM</option></select>
+      </div>
+      <div class="fgroup">
+        <label>Mês</label>
+        <select id="mMes">
+          <option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option>
+          <option>Maio</option><option>Junho</option><option selected>Julho</option><option>Agosto</option>
+          <option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option>
+        </select>
+      </div>
+      <div class="fgroup"><label>Presenças</label><input type="number" id="mP" min="0" placeholder="0"></div>
+      <div class="fgroup"><label>Faltas</label><input type="number" id="mF" min="0" placeholder="0"></div>
+      <div class="fgroup"><label>Atestados</label><input type="number" id="mA" min="0" placeholder="0"></div>
+    </div>
+    <div class="mfooter">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveRecord()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DADOS REAIS ────────────────────────────────────────────────────────────────
+const SEED = [
+  // Faltas (FA) e Atestados (AT) contados diretamente do calendário da planilha
+  // Horas extras (EXT) e Dispensas (DI) NÃO contam como ausência
+  {id:1, nome:"SANDRA CRISTINA OLIVEIRA CORDEIRO",      cargo:"SUPERVISOR (A)", posto:"SP-25", turno:"ADM",     presencas:15, faltas:0, atestados:0,  mes:"Julho"},
+  {id:2, nome:"BRENDA LUCIANA",                          cargo:"LIDER",          posto:"SP-25", turno:"Diurno",  presencas:5,  faltas:0, atestados:5,  mes:"Julho"},
+  {id:3, nome:"BARBARENA DINIZ SOUZA",                   cargo:"OP DE MAQUINA",  posto:"SP-25", turno:"Diurno",  presencas:12, faltas:0, atestados:0,  mes:"Julho"},
+  {id:4, nome:"SILVIA HELENA CORDIOLI",                  cargo:"BANHERISTA",     posto:"SP-25", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:5, nome:"IVANEIDE VILELA DE PAULA",                cargo:"BANHERISTA",     posto:"SP-25", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:6, nome:"VERA LUCIA DE OLIVEIRA",                  cargo:"ASG",            posto:"SP-25", turno:"Diurno",  presencas:7,  faltas:0, atestados:0,  mes:"Julho"},
+  {id:7, nome:"ARIANE APARECIDA TERRA MOREIRA SILVA",    cargo:"LIDER",          posto:"SP-25", turno:"Noturno", presencas:8,  faltas:1, atestados:2,  mes:"Julho"},
+  {id:8, nome:"WILLIAN GABRIEL DA SILVA DE CASTRO",      cargo:"OP DE MAQUINA",  posto:"SP-25", turno:"Noturno", presencas:10, faltas:0, atestados:0,  mes:"Julho"},
+  {id:9, nome:"SARA GOMES SILVA PEREIRA",                cargo:"BANHERISTA",     posto:"SP-25", turno:"Noturno", presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:10,nome:"MARIA DO CARMO VAZ OLIVEIRA",             cargo:"BANHERISTA",     posto:"SP-25", turno:"Noturno", presencas:10, faltas:0, atestados:0,  mes:"Julho"},
+  {id:11,nome:"MARLUCA ALVES BAHIA",                     cargo:"LIDER",          posto:"SP-25", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:12,nome:"MARIA LUIZA PEREIRA DE OLIVEIRA",         cargo:"ASG",            posto:"SP-25", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:13,nome:"NEUZA GONCALVES PEREIRA",                 cargo:"BANHERISTA",     posto:"SP-25", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:14,nome:"NATALINA NASCIMENTO",                     cargo:"BANHERISTA",     posto:"SP-25", turno:"Diurno",  presencas:9,  faltas:0, atestados:1,  mes:"Julho"},
+  {id:15,nome:"YANI KARINE GABRIEL DA SILVA",            cargo:"LIDER",          posto:"SP-25", turno:"Noturno", presencas:10, faltas:0, atestados:0,  mes:"Julho"},
+  {id:16,nome:"BRUNO SILVA SANTOS",                      cargo:"BANHERISTA",     posto:"SP-25", turno:"Noturno", presencas:5,  faltas:6, atestados:0,  mes:"Julho"},
+  {id:17,nome:"MARIO ROCHA DA SILVA",                    cargo:"BANHERISTA",     posto:"SP-25", turno:"Noturno", presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:18,nome:"SUZETE APARECIDA DE OLIVEIRA DOMINGUES",  cargo:"BANHERISTA",     posto:"SP-25", turno:"Noturno", presencas:4,  faltas:0, atestados:0,  mes:"Julho"},
+  {id:19,nome:"JOSE VICTOR FESTCH",                      cargo:"ASG",            posto:"SP-25", turno:"Noturno", presencas:6,  faltas:3, atestados:0,  mes:"Julho"},
+  {id:20,nome:"ISABELA TERRA MOREIRA",                   cargo:"ASG",            posto:"SP-26", turno:"Diurno",  presencas:16, faltas:0, atestados:1,  mes:"Julho"},
+  {id:21,nome:"MARIA FERREIRA DO NASCIMENTO",            cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Diurno",  presencas:12, faltas:0, atestados:0,  mes:"Julho"},
+  {id:22,nome:"JHONATAN CORDIOLI MESQUITA",              cargo:"ASG",            posto:"SP-26", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:23,nome:"FABIOLA DUARTE GOMES",                    cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Diurno",  presencas:12, faltas:0, atestados:0,  mes:"Julho"},
+  {id:24,nome:"ROSELI CUSTODIO DA SILVA",                cargo:"OP DE MAQUINA",  posto:"SP-26", turno:"Diurno",  presencas:11, faltas:0, atestados:0,  mes:"Julho"},
+  {id:25,nome:"MAGNA PEREIRA DE FARIAS",                 cargo:"ASG",            posto:"SP-26", turno:"Diurno",  presencas:9,  faltas:0, atestados:2,  mes:"Julho"},
+  {id:26,nome:"JADYLA DA SILVA SANTOS",                  cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Diurno",  presencas:11, faltas:0, atestados:1,  mes:"Julho"},
+  {id:27,nome:"MARIA ALVES VENANCIO",                    cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Diurno",  presencas:7,  faltas:0, atestados:13, mes:"Julho"},
+  {id:28,nome:"JAYLZA NOGUEIRA DE SOUZA",                cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Noturno", presencas:3,  faltas:4, atestados:2,  mes:"Julho"},
+  {id:29,nome:"LUCIANA FERNANDES DO SANTOS",             cargo:"BANHEIRISTA",    posto:"SP-26", turno:"Noturno", presencas:3,  faltas:0, atestados:0,  mes:"Julho"},
+  {id:30,nome:"SIDNEI GONCAVES CABREIRA",                cargo:"ASG",            posto:"SP-26", turno:"Diurno",  presencas:5,  faltas:1, atestados:6,  mes:"Julho"},
+];
+
+let records = JSON.parse(localStorage.getItem('osesp_v3') || 'null') || JSON.parse(JSON.stringify(SEED));
+let nextId  = Math.max(...records.map(r => r.id), 0) + 1;
+let tabPosto = 'todos';
+let barChart = null, dChart = null;
+
+function save() { localStorage.setItem('osesp_v3', JSON.stringify(records)); }
+
+// Absenteísmo = (faltas + atestados) / (presencas + faltas + atestados) * 100
+function calcAbs(r) {
+  const t = r.presencas + r.faltas + r.atestados;
+  return t === 0 ? 0 : ((r.faltas + r.atestados) / t * 100);
+}
+
+function getMeta() {
+  return parseFloat(document.getElementById('fMeta').value) || 8;
+}
+
+function cargoPill(c) {
+  const u = c.toUpperCase();
+  if (u.includes('ASG'))    return 'p-asg';
+  if (u.includes('BANH'))   return 'p-ban';
+  if (u.includes('LIDER'))  return 'p-lid';
+  if (u.includes('OP') || u.includes('MAQUINA')) return 'p-op';
+  if (u.includes('SUPERV')) return 'p-sup';
+  return 'p-oth';
+}
+
+function statusBadge(abs, meta) {
+  if (abs >= meta * 2) return ['b-danger', 'Crítico'];
+  if (abs >= meta)     return ['b-warn',   'Atenção'];
+  return ['b-ok', 'Regular'];
+}
+
+function barColor(abs, meta) {
+  if (abs >= meta * 2) return 'rgba(255,92,92,.85)';
+  if (abs >= meta)     return 'rgba(255,201,74,.85)';
+  return 'rgba(46,204,138,.85)';
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function setTab(posto, el) {
+  tabPosto = posto;
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const tag = document.getElementById('tableTag');
+  if (posto === 'todos') { tag.textContent = 'Todos'; tag.className = 'tag tag-all'; }
+  else if (posto === 'SP-25') { tag.textContent = 'SP-25'; tag.className = 'tag tag-sp25'; }
+  else { tag.textContent = 'SP-26'; tag.className = 'tag tag-sp26'; }
+  renderAll();
+}
+
+function getFiltered() {
+  const mes   = document.getElementById('fMes').value;
+  const turno = document.getElementById('fTurno').value;
+  const cargo = document.getElementById('fCargo').value;
+  const busca = document.getElementById('fBusca').value.toLowerCase();
+  return records.filter(r =>
+    (tabPosto === 'todos' || r.posto === tabPosto) &&
+    (!mes   || r.mes   === mes)   &&
+    (!turno || r.turno === turno) &&
+    (!cargo || r.cargo === cargo) &&
+    (!busca || r.nome.toLowerCase().includes(busca))
+  );
+}
+
+function renderAll() {
+  const data = getFiltered();
+  renderKPIs(data);
+  renderCompare();
+  renderTable(data);
+  renderCharts(data);
+  updateCargos();
+}
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+function renderKPIs(data) {
+  const META = getMeta();
+  const p  = data.reduce((s, r) => s + r.presencas, 0);
+  const f  = data.reduce((s, r) => s + r.faltas, 0);
+  const a  = data.reduce((s, r) => s + r.atestados, 0);
+  const aus = f + a;
+  const tot = p + aus;
+  const pct = tot === 0 ? null : (aus / tot * 100);
+
+  document.getElementById('kP').textContent   = p;
+  document.getElementById('kF').textContent   = f;
+  document.getElementById('kA').textContent   = a;
+  document.getElementById('kAus').textContent = aus;
+  document.getElementById('kAbs').textContent = pct === null ? '—' : pct.toFixed(1) + '%';
+
+  // Card absenteísmo — cor dinâmica
+  const absCard  = document.getElementById('kpiAbs');
+  const metaCard = document.getElementById('kpiMeta');
+
+  if (pct === null) {
+    absCard.className  = 'kpi kc-purple';
+    metaCard.className = 'kpi kc-blue';
+    document.getElementById('kMetaVal').textContent = '—';
+    document.getElementById('kMetaSub').textContent = 'sem dados suficientes';
+  } else {
+    const diff = pct - META;
+    const sinal = diff > 0 ? '+' : '';
+    document.getElementById('kMetaVal').textContent = sinal + diff.toFixed(1) + '%';
+
+    if (diff <= 0) {
+      absCard.className  = 'kpi kc-green';
+      metaCard.className = 'kpi kc-green';
+      document.getElementById('kMetaSub').textContent = '✅ Dentro da meta!';
+    } else if (diff <= META * 0.5) {
+      absCard.className  = 'kpi kc-yellow';
+      metaCard.className = 'kpi kc-yellow';
+      document.getElementById('kMetaSub').textContent = '⚠️ Acima da meta';
+    } else {
+      absCard.className  = 'kpi kc-red';
+      metaCard.className = 'kpi kc-red';
+      document.getElementById('kMetaSub').textContent = '🔴 Muito acima da meta';
+    }
+  }
+}
+
+// ── COMPARATIVO ───────────────────────────────────────────────────────────────
+function renderCompare() {
+  const mes = document.getElementById('fMes').value;
+  const META = getMeta();
+  ['SP-25','SP-26'].forEach(posto => {
+    const d  = records.filter(r => r.posto === posto && (!mes || r.mes === mes));
+    const p  = d.reduce((s, r) => s + r.presencas, 0);
+    const f  = d.reduce((s, r) => s + r.faltas, 0);
+    const a  = d.reduce((s, r) => s + r.atestados, 0);
+    const tot = p + f + a;
+    const pct = tot === 0 ? null : ((f + a) / tot * 100);
+    const k = posto === 'SP-25' ? '25' : '26';
+    document.getElementById('c'+k+'p').textContent   = p;
+    document.getElementById('c'+k+'f').textContent   = f;
+    document.getElementById('c'+k+'a').textContent   = a;
+    document.getElementById('c'+k+'abs').textContent = pct === null ? '—' : pct.toFixed(1)+'%';
+    // colorir absenteísmo no comparativo
+    const el = document.getElementById('c'+k+'abs');
+    if (pct !== null) {
+      el.style.color = pct > META * 1.5 ? 'var(--red)' : pct > META ? 'var(--yellow)' : 'var(--green)';
+    }
+  });
+  const m = getMeta()+'%';
+  document.getElementById('cMeta1').textContent = m;
+  document.getElementById('cMeta2').textContent = m;
+}
+
+// ── TABELA ────────────────────────────────────────────────────────────────────
+function renderTable(data) {
+  const META = getMeta();
+  const body = document.getElementById('mainBody');
+  if (!data.length) {
+    body.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:30px">Nenhum registro encontrado.</td></tr>';
+    return;
+  }
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  body.innerHTML = data.map(r => {
+    const abs = calcAbs(r);
+    const aus = r.faltas + r.atestados;
+    const tot = r.presencas + aus;
+    const [bc, bl] = statusBadge(abs, META);
+    const col = barColor(abs, META);
+    const ptag = r.posto === 'SP-25' ? 'pp25' : 'pp26';
+    return `<tr>
+      <td style="font-weight:500;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(r.nome)}</td>
+      <td><span class="pill ${cargoPill(r.cargo)}">${esc(r.cargo)}</span></td>
+      <td><span class="pill ${ptag}">${esc(r.posto)}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${esc(r.turno)}</td>
+      <td>
+        <select class="ni sel" onchange="upd(${r.id},'mes',this.value)">
+          ${meses.map(m=>`<option${m===r.mes?' selected':''}>${m}</option>`).join('')}
+        </select>
+      </td>
+      <td><input class="ni" type="number" min="0" value="${r.presencas}" onchange="upd(${r.id},'presencas',+this.value)"></td>
+      <td><input class="ni" type="number" min="0" value="${r.faltas}"    onchange="upd(${r.id},'faltas',+this.value)"></td>
+      <td><input class="ni" type="number" min="0" value="${r.atestados}" onchange="upd(${r.id},'atestados',+this.value)"></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px">${aus} / ${tot || '?'}</td>
+      <td>
+        <div class="bwrap">
+          <div class="bpct">${abs.toFixed(1)}%</div>
+          <div class="bbg"><div class="bfill" style="width:${Math.min(abs,100)}%;background:${col}"></div></div>
+        </div>
+      </td>
+      <td><span class="badge ${bc}">${bl}</span></td>
+      <td><button class="delbtn" onclick="del(${r.id})">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── GRÁFICOS ──────────────────────────────────────────────────────────────────
+function renderCharts(data) {
+  const META = getMeta();
+  const comDados = [...data]
+    .filter(r => r.presencas + r.faltas + r.atestados > 0)
+    .sort((a, b) => calcAbs(b) - calcAbs(a))
+    .slice(0, 15);
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('chartBar'), {
+    data: {
+      labels: comDados.map(r => r.nome.split(' ')[0] + ' ' + r.nome.split(' ').slice(-1)[0]),
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Absenteísmo (%)',
+          data: comDados.map(r => +calcAbs(r).toFixed(2)),
+          backgroundColor: comDados.map(r => barColor(calcAbs(r), META)),
+          borderRadius: 4,
+          order: 2,
+        },
+        {
+          type: 'line',
+          label: 'Meta ' + META + '%',
+          data: comDados.map(() => META),
+          borderColor: 'rgba(255,92,92,.9)',
+          borderWidth: 2,
+          borderDash: [6, 3],
+          pointRadius: 0,
+          fill: false,
+          order: 1,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, labels: { color: '#7a86a0', font: { size: 10 }, boxWidth: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#7a86a0', callback: v => v + '%', font: { size: 10 } } },
+        x: { grid: { display: false }, ticks: { color: '#7a86a0', font: { size: 9 } } }
+      }
+    }
+  });
+
+  const totP = data.reduce((s,r) => s + r.presencas, 0);
+  const totF = data.reduce((s,r) => s + r.faltas, 0);
+  const totA = data.reduce((s,r) => s + r.atestados, 0);
+
+  if (dChart) dChart.destroy();
+  dChart = new Chart(document.getElementById('chartDoughnut'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Presenças', 'Faltas', 'Atestados'],
+      datasets: [{
+        data: [totP, totF, totA],
+        backgroundColor: ['rgba(79,124,255,.8)', 'rgba(255,92,92,.8)', 'rgba(255,201,74,.8)'],
+        borderColor: '#1c2233', borderWidth: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { legend: { position: 'bottom', labels: { color: '#7a86a0', padding: 12, font: { size: 11 } } } }
+    }
+  });
+}
+
+// ── CRUD ──────────────────────────────────────────────────────────────────────
+function updateCargos() {
+  const sel = document.getElementById('fCargo');
+  const cur = sel.value;
+  const cargos = [...new Set(records.map(r => r.cargo))].sort();
+  sel.innerHTML = '<option value="">Todos</option>' + cargos.map(c => `<option${c===cur?' selected':''}>${c}</option>`).join('');
+}
+
+function upd(id, field, val) {
+  const r = records.find(r => r.id === id);
+  if (r) { r[field] = val; save(); renderAll(); }
+}
+
+function del(id) {
+  if (!confirm('Remover este registro?')) return;
+  records = records.filter(r => r.id !== id);
+  save(); renderAll(); toast('Registro removido.');
+}
+
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('mNome').focus(), 100);
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function saveRecord() {
+  const nome = document.getElementById('mNome').value.trim();
+  if (!nome) { alert('Informe o nome.'); return; }
+  records.push({
+    id: nextId++, nome,
+    cargo:    document.getElementById('mCargo').value,
+    posto:    document.getElementById('mPosto').value,
+    turno:    document.getElementById('mTurno').value,
+    mes:      document.getElementById('mMes').value,
+    presencas: parseInt(document.getElementById('mP').value) || 0,
+    faltas:    parseInt(document.getElementById('mF').value) || 0,
+    atestados: parseInt(document.getElementById('mA').value) || 0,
+  });
+  save(); closeModal(); renderAll(); toast('Registro adicionado!');
+}
+
+// ── CSV ───────────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const data = getFiltered();
+  const h = 'Funcionário,Cargo,Posto,Turno,Mês,Presenças,Faltas,Atestados,Ausências,Absenteísmo (%)';
+  const rows = data.map(r =>
+    `"${r.nome}","${r.cargo}","${r.posto}","${r.turno}","${r.mes}",${r.presencas},${r.faltas},${r.atestados},${r.faltas+r.atestados},${calcAbs(r).toFixed(2)}`
+  );
+  const blob = new Blob([h + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'absenteismo_osesp_julho.csv'; a.click();
+  toast('CSV exportado!');
+}
+
+function importCSV(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const lines = ev.target.result.split('\n').slice(1);
+    let cnt = 0;
+    lines.forEach(line => {
+      if (!line.trim()) return;
+      const c = line.split(',').map(x => x.replace(/^"|"$/g,'').trim());
+      if (c.length < 8 || !c[0]) return;
+      records.push({ id: nextId++, nome: c[0], cargo: c[1]||'', posto: c[2]||'SP-25',
+        turno: c[3]||'', mes: c[4]||'Julho',
+        presencas: +c[5]||0, faltas: +c[6]||0, atestados: +c[7]||0 });
+      cnt++;
+    });
+    save(); renderAll(); toast(`${cnt} registros importados!`); e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// INIT
+renderAll();
+</script>
+</body>
+</html>
